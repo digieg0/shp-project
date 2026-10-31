@@ -1,0 +1,112 @@
+body{
+    background-color: #0F1115;
+}
+
+.human {
+  padding-left: 10px !important;
+  flex-direction: column;
+  margin-left: auto;
+  margin-bottom: 1px;
+  background-color: #2B3A67;
+  padding: 8px 14px; 
+  border-radius: 15px;
+  width: fit-content;
+  max-width: 70%;
+  word-break: break-word; 
+  overflow-wrap: break-word;
+}
+
+.ai {
+  padding-left: 10px !important;
+  flex-direction: column;
+  margin-right: auto;
+  margin-bottom: 1px;
+  background-color: #1A1D24;
+  padding: 8px 14px; 
+  border-radius: 15px;
+  width: fit-content;
+  max-width: 70%;
+  word-break: break-word; 
+  overflow-wrap: break-word;
+}
+
+.textmes{
+    color: #EAEFF7;
+    font-size: 16;
+    font: Inter;
+}
+
+.inputd {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background-color: #0F1115;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: auto;
+}
+.inp {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+
+    background-color: #1A1D24;
+    color: #EAEFF7;
+
+    font-family: Inter, sans-serif;
+    font-size: 16px;
+
+    border: 1px solid #2B303B;
+    border-radius: 24px;
+    outline: none;
+
+    transition: border-color 0.2s ease,
+                background-color 0.2s ease;
+}
+
+.inp::placeholder {
+    color: #8B93A7;
+    opacity: 1;
+}
+
+.inp:focus {
+    border-color: #536DAB;
+    background-color: #202530;
+}
+.inpb {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 46px;
+    height: 46px;
+
+    background-color: #536DAB;
+    color: #FFFFFF;
+
+    font-size: 22px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.inpb:hover {
+    background-color: #6581C3;
+    transform: translateY(-1px);
+}
+.inpb:active {
+    background-color: #40578D;
+    transform: scale(0.94);
+}
+
+.inpb:disabled {
+    background-color: #2B303B;
+    color: #8B93A7;
+    cursor: not-allowed;
+    transform: none;
+}
