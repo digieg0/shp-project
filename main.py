@@ -1,12 +1,12 @@
 from flask import *
-from random import randint
+import secrets
 import requests
 import llm_api.client as client
 app = Flask(__name__)
 base = client.init()
 #0 - чел 1 - ИИ
 app.json.ensure_ascii = False
-messages={'6494229':[[],[]]}
+messages={}
 
 with open("char/system.md",encoding="UTF-8") as f:
     sysyem = f.read()
@@ -15,6 +15,7 @@ with open("char/system.md",encoding="UTF-8") as f:
 def index():
     if request.cookies.get("uid","no_id") == "no_id":
         return redirect(url_for("set_cookie"))
+    out=f"<head><title>Informatics - dods</title></head>"
     out=f"<link rel=\"stylesheet\" href=\"{request.base_url}css\">"
     out+="<div id=\"messages\">"
     #out+=requests.get(request.base_url+"fetch", cookies={"uid":request.cookies.get("uid")}).text
@@ -40,17 +41,22 @@ def fetch():
     global messages
     id = request.cookies.get("uid","no_id")
     messages[id][1].append('0'+str(request.json['content']))
-    messages[id][0].append({"role":"user","content":str(request.json['content'])})
+    messages[id][0].append({"role":"user","content":"New message!"})#str(request.json['content'])
     #TODO: реализовать функцию
     chat = [{"role": "system", "content": sysyem}, *messages[id][0]]
-    res = client.response(base, chat, messages[id][1])
-    messages[id][1].append('1'+res)
-    messages[id][0].append({"role":"assistant","content":res})
+    messages[id][0] = client.response(base, chat, messages[id][1])
+    print(res)
+    for i in res:
+        print(i)
+        messages[id][1].append('1'+i)
     return 'ok'
 
 @app.get("/mes")
 def mes():
+    global messages
     id = request.cookies.get("uid","no_id")
+    if not(id in messages):
+        messages[id]=[[],[]]
     res=[]
     for i in messages[id][1]:
         if i[0]=='0':#user
@@ -63,12 +69,34 @@ def mes():
         </div>''')
     return jsonify(res)
 
+@app.get("/mes1")
+def mes1():
+    return messages
+
 @app.get("/set-cookie")
 def set_cookie():
-    if request.cookies.get("uid","no_id")=="no_id":
-        res=make_response("ok!")
-        res.set_cookie('uid',str(randint(10**6,10**7)),max_age=60*60*24*7)
-        return redirect(url_for("index"))
+    global messages
+    if True:#request.cookies.get("uid","no_id")=="no_id":
+        res=make_response("""<!DOCTYPE html>
+<html>
+<head>
+    <title>Перенаправление...</title>
+</head>
+<body>
+    <p>Операция выполнена! Вы будете перенаправлены через 1 сек...</p>
+
+    <script>
+        setTimeout(function() {
+            window.location.href = "/";
+        }, 1000);
+    </script>
+</body>
+</html>
+""")
+        c = str(secrets.token_urlsafe(16))
+        res.set_cookie('uid',c,max_age=60*60*24*7)
+        messages[c] = [[],[]]
+        return res
     return "",400
 
 if __name__ == "__main__":
