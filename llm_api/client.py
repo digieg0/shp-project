@@ -2,6 +2,10 @@ import openai
 import dotenv
 import os
 import json
+from collections import deque
+from llm_api import mcp_cl
+
+messages = deque()
 
 def init():
     '''Создаёт openai client и загружает модель'''
@@ -10,17 +14,36 @@ def init():
     client=openai.Client(
         api_key=key,
         base_url=base_url,
-        timeout=5
+        timeout=500
     )
-    return client, model
+    return [client, model]
 
-def response(client:openai.Client,messages:dict,model:str):
+def response(c,messages:dict,real):
     '''Ну просто делает запрос в LLM'''
-    ans=client.chat.completions.create(
-        model=model,
-        messages=messages,
-        temperature=2
+    ans=c[0].chat.completions.create(
+        model=c[-1],
+        messages=messages
+        #temperature=0.8
     )
+    messages.append({
+        "role": "assistant",
+        "content": ans.choices[0].message.content
+    })
+    res = mcp_cl.handle(c,real)
+    while not(res is None):
+        messages.append({
+                "role":"assistant",
+                "content": res
+        })
+        ans=c[0].chat.completions.create(
+                    model=c[-1],
+                    messages=messages
+                )
+        res = mcp_cl.handle(c,real)
+        messages.append({
+            "role": "assistant",
+            "content": ans.choices[0].message.content
+        })
     return ans.choices[0].message.content
 
 def parse(ans:str):

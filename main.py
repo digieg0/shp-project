@@ -1,12 +1,20 @@
 from flask import *
 from random import randint
 import requests
+import llm_api.client as client
 app = Flask(__name__)
+base = client.init()
 #0 - чел 1 - ИИ
 app.json.ensure_ascii = False
-messages={'8309958':['',['0Привет! Я человек', '0А ты кто?', '1Я - ИИ!']]}
+messages={'6494229':[[],[]]}
+
+with open("char/system.md",encoding="UTF-8") as f:
+    sysyem = f.read()
+
 @app.get("/")
 def index():
+    if request.cookies.get("uid","no_id") == "no_id":
+        return redirect(url_for("set_cookie"))
     out=f"<link rel=\"stylesheet\" href=\"{request.base_url}css\">"
     out+="<div id=\"messages\">"
     #out+=requests.get(request.base_url+"fetch", cookies={"uid":request.cookies.get("uid")}).text
@@ -32,7 +40,12 @@ def fetch():
     global messages
     id = request.cookies.get("uid","no_id")
     messages[id][1].append('0'+str(request.json['content']))
+    messages[id][0].append({"role":"user","content":str(request.json['content'])})
     #TODO: реализовать функцию
+    chat = [{"role": "system", "content": sysyem}, *messages[id][0]]
+    res = client.response(base, chat, messages[id][1])
+    messages[id][1].append('1'+res)
+    messages[id][0].append({"role":"assistant","content":res})
     return 'ok'
 
 @app.get("/mes")
@@ -55,7 +68,7 @@ def set_cookie():
     if request.cookies.get("uid","no_id")=="no_id":
         res=make_response("ok!")
         res.set_cookie('uid',str(randint(10**6,10**7)),max_age=60*60*24*7)
-        return res
+        return redirect(url_for("index"))
     return "",400
 
 if __name__ == "__main__":
