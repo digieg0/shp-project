@@ -5,8 +5,7 @@ import json
 from collections import deque
 from llm_api import mcp_cl
 import ast
-
-messages = deque()
+import requests
 
 def init():
     '''Создаёт openai client и загружает модель'''
@@ -19,7 +18,7 @@ def init():
     )
     return [client, model]
 
-def response(c,messages:dict,real):
+def response(c,messages:dict,real,req_data):
     '''Ну просто делает запрос в LLM'''
     new = []
     ans=c[0].chat.completions.create(
@@ -42,6 +41,14 @@ def response(c,messages:dict,real):
             r = ast.literal_eval(res)
             if r.get("added") is not None:
                 new.append(r["added"])
+                requests.post(
+                    req_data[0],
+                    json={
+                        "uid":req_data[2],
+                        "key":req_data[1],
+                        "content":r["added"]
+                    }
+                )
         except:
             ...
         print(ans.choices[0].message.content)
@@ -54,12 +61,4 @@ def response(c,messages:dict,real):
             "role": "assistant",
             "content": ans.choices[0].message.content
         })
-    return messages#ans.choices[0].message.content
-
-def parse(ans:str):
-    ans = json.loads(ans)
-    if ans.get("debug") is not None:
-        print(ans.get("debug"))
-    if ans.get("need") == "skip":
-        return None
-    return ans
+    return new,messages#ans.choices[0].message.content

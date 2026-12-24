@@ -2,14 +2,20 @@ from flask import *
 import secrets
 import requests
 import llm_api.client as client
+import secrets
+import threading
 app = Flask(__name__)
 base = client.init()
 #0 - чел 1 - ИИ
 app.json.ensure_ascii = False
 messages={}
+token = secrets.token_hex(16)
 
 with open("char/system.md",encoding="UTF-8") as f:
     sysyem = f.read()
+sysyem += "\n"
+with open("char/tools.md",encoding="UTF-8") as f:
+    sysyem += f.read()
 
 @app.get("/")
 def index():
@@ -44,12 +50,21 @@ def fetch():
     messages[id][0].append({"role":"user","content":"New message!"})#str(request.json['content'])
     #TODO: реализовать функцию
     chat = [{"role": "system", "content": sysyem}, *messages[id][0]]
-    messages[id][0] = client.response(base, chat, messages[id][1])
-    print(res)
+    res,messages[id][0] = client.response(base, chat, messages[id][1],["http://127.0.0.1:5000/addai",token,id])
+    '''print(res)
     for i in res:
         print(i)
-        messages[id][1].append('1'+i)
+        messages[id][1].append('1'+i)'''
+    return '',200
+
+@app.post("/addai")
+def addai():
+    global messages
+    if request.json['key'] != token: return '',400
+    id = request.json['uid']
+    messages[id][1].append('1'+request.json['content'])
     return 'ok'
+
 
 @app.get("/mes")
 def mes():
